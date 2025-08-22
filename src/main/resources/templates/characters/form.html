@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{title.new.character}">Novo Personagem</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #000000;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .main-container {
+            background: white;
+            color: black;
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.1);
+            margin: 20px auto;
+            padding: 30px;
+            max-width: 800px;
+        }
+        .navbar-custom {
+            background-color: #ffffff;
+            border-bottom: 1px solid #dee2e6;
+            box-shadow: 0 2px 8px rgba(255, 255, 255, 0.1);
+        }
+        .btn-primary-custom {
+            background-color: #007bff;
+            border: 1px solid #007bff;
+            border-radius: 6px;
+            color: white;
+            padding: 10px 25px;
+            transition: background-color 0.2s ease;
+        }
+        .btn-primary-custom:hover {
+            background-color: #0056b3;
+            border-color: #0056b3;
+        }
+        .form-control, .form-select {
+            border-radius: 6px;
+            border: 1px solid #ced4da;
+            transition: border-color 0.2s ease;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+        }
+        .is-invalid {
+            border-color: #dc3545;
+        }
+        .invalid-feedback {
+            display: block;
+        }
+        .form-label {
+            font-weight: 500;
+            color: #495057;
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg navbar-light navbar-custom">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="/characters">
+                AI Character Creator
+            </a>
+            <div class="navbar-nav ms-auto">
+                <div class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
+                        Idioma
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li><a class="dropdown-item" href="?lang=pt">Português</a></li>
+                        <li><a class="dropdown-item" href="?lang=en">English</a></li>
+                        <li><a class="dropdown-item" href="?lang=es">Español</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="main-container">
+            <div class="text-center mb-4">
+                <h1 class="display-4 fw-bold text-primary">
+                    <span th:text="#{title.new.character}">Novo Personagem</span>
+                </h1>
+            </div>
+
+            <form th:action="@{/characters/new}" th:object="${character}" method="post" novalidate>
+                <div class="row">
+                    <!-- Name Field -->
+                    <div class="col-md-6 mb-3">
+                        <label for="name" class="form-label" th:text="#{label.name}">Nome</label>
+                        <input type="text" 
+                               class="form-control" 
+                               th:class="${#fields.hasErrors('name')} ? 'form-control is-invalid' : 'form-control'"
+                               id="name" 
+                               th:field="*{name}" 
+                               th:placeholder="#{label.name}">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('name')}" th:errors="*{name}">
+                            Name error
+                        </div>
+                    </div>
+
+                    <!-- Species Field -->
+                    <div class="col-md-6 mb-3">
+                        <label for="species" class="form-label" th:text="#{label.species}">Espécie</label>
+                        <select class="form-select" 
+                                th:class="${#fields.hasErrors('species')} ? 'form-select is-invalid' : 'form-select'"
+                                id="species" 
+                                th:field="*{species}">
+                            <option value="">Selecione uma espécie...</option>
+                            <option th:each="speciesOption : ${species}" 
+                                    th:value="${speciesOption}" 
+                                    th:text="#{${'species.' + speciesOption}}">
+                                Species Option
+                            </option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('species')}" th:errors="*{species}">
+                            Species error
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <!-- Starting Level Field -->
+                    <div class="col-md-6 mb-3">
+                        <label for="startingLevel" class="form-label" th:text="#{label.startingLevel}">Nível Inicial</label>
+                        <input type="number" 
+                               class="form-control" 
+                               th:class="${#fields.hasErrors('startingLevel')} ? 'form-control is-invalid' : 'form-control'"
+                               id="startingLevel" 
+                               th:field="*{startingLevel}" 
+                               min="1" 
+                               max="100"
+                               th:placeholder="#{label.startingLevel}">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('startingLevel')}" th:errors="*{startingLevel}">
+                            Starting Level error
+                        </div>
+                    </div>
+
+                    <!-- Creation Date Field -->
+                    <div class="col-md-6 mb-3">
+                        <label for="creationDate" class="form-label" th:text="#{label.creationDate}">Data de Criação</label>
+                        <input type="date" 
+                               class="form-control" 
+                               th:class="${#fields.hasErrors('creationDate')} ? 'form-control is-invalid' : 'form-control'"
+                               id="creationDate" 
+                               th:field="*{creationDate}">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('creationDate')}" th:errors="*{creationDate}">
+                            Creation Date error
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Special Ability Field -->
+                <div class="mb-3">
+                    <label for="specialAbility" class="form-label" th:text="#{label.specialAbility}">Habilidade Especial</label>
+                    <input type="text" 
+                           class="form-control" 
+                           th:class="${#fields.hasErrors('specialAbility')} ? 'form-control is-invalid' : 'form-control'"
+                           id="specialAbility" 
+                           th:field="*{specialAbility}" 
+                           maxlength="60"
+                           th:placeholder="#{label.specialAbility}">
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('specialAbility')}" th:errors="*{specialAbility}">
+                        Special Ability error
+                    </div>
+                </div>
+
+                <!-- Bio Field -->
+                <div class="mb-4">
+                    <label for="bio" class="form-label" th:text="#{label.bio}">Biografia</label>
+                    <textarea class="form-control" 
+                              th:class="${#fields.hasErrors('bio')} ? 'form-control is-invalid' : 'form-control'"
+                              id="bio" 
+                              th:field="*{bio}" 
+                              rows="4" 
+                              maxlength="280"
+                              th:placeholder="#{label.bio}"></textarea>
+                    <div class="invalid-feedback" th:if="${#fields.hasErrors('bio')}" th:errors="*{bio}">
+                        Bio error
+                    </div>
+                    <div class="form-text">Máximo 280 caracteres</div>
+                </div>
+
+                <!-- Form Buttons -->
+                <div class="d-flex justify-content-between">
+                    <a th:href="@{/characters}" class="btn btn-outline-secondary btn-lg">
+                        <span th:text="#{button.cancel}">Cancelar</span>
+                    </a>
+                    <button type="submit" class="btn btn-primary-custom btn-lg">
+                        <span th:text="#{button.save}">Salvar</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Set today's date as default for creation date
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            const creationDateInput = document.getElementById('creationDate');
+            if (!creationDateInput.value) {
+                creationDateInput.value = today;
+            }
+        });
+    </script>
+</body>
+</html>
